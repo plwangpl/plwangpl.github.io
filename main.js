@@ -1,0 +1,47 @@
+// Open content links, including future DOI links, in a separate tab.
+document.querySelectorAll('main a[href]:not([download]), footer a[href]:not([download])').forEach(a=>{
+ const url=a.getAttribute('href');
+ if(!url || url.startsWith('#')) return;
+ if(typeof pages!=='undefined' && Object.hasOwn(pages,url)) a.href='#'+url;
+ a.target='_blank';
+ a.rel='noopener noreferrer';
+});
+// 夜間閱讀設定
+const get=id=>document.getElementById(id);
+const theme=get('theme');
+function mode(dark){
+ document.body.classList.toggle('dark',dark);
+ theme.textContent=dark?'☀':'☾';
+ theme.setAttribute('aria-pressed',String(dark));
+ try{localStorage.setItem('night',dark?'1':'0')}catch{}
+}
+try{mode(localStorage.getItem('night')==='1')}catch{mode(false)}
+theme.onclick=()=>mode(!document.body.classList.contains('dark'));
+// 依搜尋文字與三個欄位交叉篩選
+if(get('list')){
+ const filters=['year','field','kind'];
+ function filter(){
+ let total=0;
+ for(const el of get('list').children){
+ el.hidden=!el.textContent.toLowerCase().includes(get('query').value.trim().toLowerCase())||filters.some(k=>get(k).value&&get(k).value!==el.dataset[k]);
+ if(!el.hidden)total++;
+ }
+ get('count').textContent=total?total+(total===1?' entry':' entries'):'No matches. Try a different keyword or reset the filters.';
+ }
+ for(const key of [...filters,'query'])get(key).oninput=filter;
+ get('reset').onclick=()=>{for(const k of [...filters,'query'])get(k).value='';filter()};
+ for(const btn of document.querySelectorAll('[data-copy]'))btn.onclick=async()=>{
+ try{await navigator.clipboard.writeText(btn.dataset.copy);btn.textContent='Copied';setTimeout(()=>btn.textContent='Copy citation',1600)}
+ catch{let box=btn.parentElement.querySelector('textarea');if(!box){box=document.createElement('textarea');box.readOnly=true;box.setAttribute('aria-label','Citation to copy manually');btn.parentElement.append(box)}box.value=btn.dataset.copy;box.select();btn.textContent='Copy selected text manually'}
+ };
+
+}
+// 互動教材
+if(get('size')){
+ const update=()=>{let n=Number(get('size').value),r=1200/n;
+ get('n').textContent=n;get('bar').style.width=r+'%';
+ get('rate').textContent='Class B · 12 / '+n+' = '+Number(r.toFixed(1))+'%';
+ get('difference').textContent=n===20?'Both classes have the same rate.':'Class B is '+Number(Math.abs(r-60).toFixed(1))+' percentage points '+(n>20?'below':'above')+' Class A.'};
+ get('size').oninput=update;update();
+ for(const radio of document.querySelectorAll('[name=claim]'))radio.onchange=()=>get('feedback').textContent=['The scores describe groups. We have no individual before-and-after scores, and students chose their own texts.','Correct. Subtracting 74 from 82 gives eight points. Self-selection leaves the reason for that difference open.','That is a possible explanation. We would need a measure of reading ability from before the activity to test it.'][radio.value];
+}
