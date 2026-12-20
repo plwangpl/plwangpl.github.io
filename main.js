@@ -1,5 +1,4 @@
 const zh=document.documentElement.lang==='zh-TW';
-try{localStorage.setItem('academicLanguage',zh?'zh':'en')}catch{}
 // Open content links, including future DOI links, in a separate tab.
 document.querySelectorAll('main a[href]:not([download]), footer a[href]:not([download])').forEach(a=>{
  const url=a.getAttribute('href');
