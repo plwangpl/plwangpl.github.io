@@ -1,11 +1,16 @@
 const zh=document.documentElement.lang==='zh-TW';
-// Open content links, including future DOI links, in a separate tab.
-document.querySelectorAll('main a[href]:not([download]), footer a[href]:not([download])').forEach(a=>{
- const url=a.getAttribute('href');
- if(!url || url.startsWith('#')) return;
- if(typeof pages!=='undefined' && Object.hasOwn(pages,url)) a.href='#'+url;
- a.target='_blank';
- a.rel='noopener noreferrer';
+// Only external websites and email links request a new tab.
+document.querySelectorAll('a[href]:not([download])').forEach(a=>{
+ const url=new URL(a.href,document.baseURI);
+ const external=url.protocol==='mailto:' ||
+   (['http:','https:'].includes(url.protocol) && url.origin!==location.origin);
+ if(external){
+  a.target='_blank';
+  a.relList.add('noopener','noreferrer');
+ }else{
+  a.removeAttribute('target');
+  a.relList.remove('noopener','noreferrer');
+ }
 });
 // 夜間閱讀設定
 const get=id=>document.getElementById(id);
