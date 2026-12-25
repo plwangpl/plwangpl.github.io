@@ -1,8 +1,8 @@
 const zh=document.documentElement.lang==='zh-TW';
-// Only external websites and email links request a new tab.
+// External websites, email links and explicitly marked research tools request a new tab.
 document.querySelectorAll('a[href]:not([download])').forEach(a=>{
  const url=new URL(a.href,document.baseURI);
- const external=url.protocol==='mailto:' ||
+ const external=a.hasAttribute('data-open-tool') || url.protocol==='mailto:' ||
    (['http:','https:'].includes(url.protocol) && url.origin!==location.origin);
  if(external){
   a.target='_blank';
